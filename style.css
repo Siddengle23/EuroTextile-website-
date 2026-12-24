@@ -23,18 +23,26 @@
     --fog: #e2e9f2;
     --hairline: #e2e9f2;
     --steel: #c2c2c2;
+    --field-line: #8a94a2;     /* input borders: cool grey at 3.1:1 on white (WCAG 1.4.11); --steel was 1.8:1 */
+    --error: #b42318;          /* form errors only: 6.5:1 on white */
     --on-dark: #ffffff;
 
     --r-card: 16px;
     --r-badge: 8px;
-    --r-btn: 4px;
+    --r-btn: 10px;            /* text inputs (search, contact form); buttons are pills */
     --r-pill: 9999px;
     --shadow-lift: 0 2px 8px rgba(26,26,26,.08);
     --shadow-float: 0 12px 30px rgba(14,42,69,.16);
     --wrap: 1200px;
     --gap-section: 80px;
 
-    --ff: 'Manrope', 'Segoe UI', Tahoma, sans-serif;
+    /* Archivo, one family for display and text. Weights loaded: 400 (body), 500 (headings — size and
+       tight tracking carry them, not boldness), 600 (card titles, buttons, labels). No 700/800 is
+       loaded, so don't write one: the browser would synthesise a fake bold. */
+    --ff: 'Archivo', 'Segoe UI', Tahoma, sans-serif;
+    --shadow-card: 0 1px 2px rgba(14,42,69,.05), 0 6px 18px rgba(14,42,69,.06);
+    --shadow-card-hover: 0 2px 4px rgba(14,42,69,.06), 0 14px 32px rgba(14,42,69,.12);
+    --ease-out: cubic-bezier(.2,.7,.2,1);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -51,56 +59,56 @@ body {
 
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 
-h1, h2, h3, h4 { line-height: 1.08; font-weight: 700; color: var(--ink); }
+/* Headings: weight 500 with tight tracking — size and spacing carry them, not boldness. */
+h1, h2, h3, h4 { line-height: 1.1; font-weight: 500; color: var(--ink); letter-spacing: -.01em; }
+h1, h2 { letter-spacing: -.025em; }
 a { color: var(--primary); text-decoration: none; }
 img { max-width: 100%; }
 
+/* Sentence-case label above a heading. The markup holds the real casing (no text-transform). */
 .eyebrow {
     display: inline-block;
-    font-size: 13px; font-weight: 700; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--primary);
-    margin-bottom: 14px;
+    font-size: 16px; font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 16px;
 }
 .eyebrow.light { color: var(--primary-soft); }
 
 /* ---- Buttons -------------------------------------------------------------- */
+/* ONE button system: every CTA is a pill in sentence case. Filled = .btn-primary / .btn-submit,
+   outline = .btn-outline, .btn-sm = the compact in-panel size. Hover steps up 1px, a press
+   settles back with a slight scale; :focus-visible rings live in the polish block at the end.
+   (This replaced a sharp, all-caps base rule plus .btn-quote/.btn-pill pill modifiers — two
+   button systems side by side.) */
 .btn-primary, .btn-outline, .btn-submit {
-    display: inline-block; cursor: pointer; text-align: center;
-    font-family: var(--ff); font-weight: 600; font-size: 14px;
-    letter-spacing: .06em; text-transform: uppercase;
-    border-radius: var(--r-btn); padding: 13px 26px;
-    transition: all .2s ease; border: 1.5px solid transparent;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer; text-align: center;
+    font-family: var(--ff); font-weight: 600; font-size: 15px; line-height: 1.2;
+    border-radius: var(--r-pill); padding: 13px 26px;
+    border: 1.5px solid transparent;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease,
+                box-shadow .2s ease, transform .2s var(--ease-out);
 }
 .btn-primary { background: var(--primary); color: #fff; }
-.btn-primary:hover { background: var(--primary-deep); transform: translateY(-1px); }
+.btn-primary:hover { background: var(--primary-deep); }
 .btn-outline { background: transparent; color: var(--primary); border-color: var(--primary); }
 .btn-outline:hover { background: var(--primary); color: #fff; }
-.btn-sm { padding: 9px 18px; font-size: 12.5px; }
-/* The "Request a Quote" CTA (nav + hero — the only two plain .btn-primary instances) gets its own
-   modifier rather than a change to the shared base rule, so the "Browse Catalogue ↗" buttons
-   (.btn-primary.btn-sm) are unaffected. Qualified as .btn-primary.btn-quote, not bare .btn-quote,
-   so it outranks .btn-primary:hover's own background/transform regardless of source order. */
-.btn-primary.btn-quote {
-    display: inline-flex; align-items: center; gap: 8px;
-    border-radius: var(--r-pill);
-    text-transform: none; letter-spacing: normal; font-weight: 700;
-    padding: 14px 28px;
-    box-shadow: 0 8px 20px rgba(37,101,165,.28);
+/* Hover MOVEMENT is for a mouse only, here and everywhere below: a tap also sets :hover, and it
+   sticks, so on a phone a button or card stayed lifted after being touched. Colour changes stay
+   ungated. This block sits before :active so the press still wins. */
+@media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover, .btn-outline:hover, .btn-submit:hover { transform: translateY(-1px); }
 }
-.btn-primary.btn-quote:hover {
-    background: var(--primary-deep);
-    box-shadow: 0 12px 26px rgba(37,101,165,.38);
-    transform: translateY(-2px);
-}
-.btn-arrow { display: inline-block; font-size: 20px; transition: transform .2s ease; }
-.btn-primary.btn-quote:hover .btn-arrow { transform: translateX(4px); }
-/* Hero-only pairing for "Explore the Catalogue" next to .btn-quote — matches its pill shape,
-   case and padding while keeping .btn-outline's own transparent fill/border/hover untouched.
-   Doesn't touch the "Enquire about…" .btn-outline.btn-sm instances elsewhere. */
-.btn-outline.btn-pill {
-    border-radius: var(--r-pill);
-    text-transform: none; letter-spacing: normal; font-weight: 700;
-    padding: 14px 28px;
+.btn-primary:active, .btn-outline:active, .btn-submit:active { transform: translateY(0) scale(.98); }
+.btn-sm { padding: 9px 18px; font-size: 13.5px; }
+/* "Request a Quote" (nav + hero) carries the forward arrow and the one soft blue-tinted shadow.
+   Qualified as .btn-primary.btn-quote so it outranks .btn-primary:hover regardless of order. */
+.btn-primary.btn-quote { box-shadow: 0 8px 20px rgba(37,101,165,.24); }
+.btn-primary.btn-quote:hover { box-shadow: 0 12px 26px rgba(37,101,165,.32); }
+/* line-height:1 so the 20px glyph doesn't make the quote button taller than its outline sibling. */
+.btn-arrow { display: inline-block; font-size: 20px; line-height: 1; transition: transform .2s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+    .btn-primary.btn-quote:hover .btn-arrow { transform: translateX(4px); }
 }
 
 /* ---- Utility strip -------------------------------------------------------- */
@@ -128,7 +136,13 @@ img { max-width: 100%; }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 84px; }
 .logo { display: flex; align-items: center; gap: 12px; }
 .nav-logo-img { height: 48px; width: auto; display: block; }
-.logo-word { font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: .01em; line-height: 1.1; white-space: nowrap; }
+.logo-word { font-size: 20px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
+/* The name grows with the screen so it holds its own beside the hero headline (22 / 26 / 30px; the
+   last two sit in the wide-screen blocks). The bar stays 84px: every anchor offset counts on it. */
+@media (min-width: 1200px) {
+    .logo-word { font-size: 22px; }
+    .nav-logo-img { height: 54px; }
+}
 .nav-links { list-style: none; display: flex; align-items: center; gap: 26px; }
 .nav-links > li { position: relative; }
 .nav-links a { color: var(--ink); font-weight: 600; font-size: 15px; transition: color .2s; }
@@ -179,84 +193,83 @@ img { max-width: 100%; }
 .nav-toggle.open span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
 
 /* ---- Hero ----------------------------------------------------------------- */
-.hero { position: relative; overflow: hidden; padding: 52px 0 100px;
-    background:
-        radial-gradient(1100px 520px at 85% -12%, var(--glow), transparent 60%),
-        radial-gradient(760px 460px at -8% 108%, rgba(37,101,165,.06), transparent 62%),
-        linear-gradient(180deg, var(--cloud) 0%, var(--primary-soft) 45%, var(--cloud) 100%);
-    background-size: auto, auto, 100% 220%;
-    animation: bgDriftHero 30s ease-in-out infinite;
-}
-.hero-inner { display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; align-items: center; position: relative; z-index: 2; }
-.hero h1 { font-size: 54px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 22px; }
-.h1-brand  { color: var(--primary); }
-.h1-suffix { color: var(--charcoal); font-size: .52em; font-weight: 700; letter-spacing: 0; }
-/* Brand lockup: animated mark left, company name right (heroIntro() drives the two beats).
-   The mark is sized in `em`, NOT px, on purpose — 1em is the h1's own font-size, which already
-   steps 54 -> 44 -> 34px at the 900px and 640px breakpoints, so the mark rescales with the
-   headline at every width without a single extra media query. */
-.hero-lockup { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
-.lockup-mark { width: 1.55em; height: auto; flex: none; }
-/* The name is a deliberate two-line stack (company name, then suffix beneath), not free-flowing
-   text. Left to wrap on its own it breaks wherever the column happens to run out — at 500px that
-   split "Pvt." from "Ltd.". Blocking both spans pins the break, and the tight line-height keeps
-   the two lines reading as one lockup beside the mark rather than two stray lines. */
-.lockup-name { display: block; line-height: 1.04; }
-.lockup-name .h1-brand { display: block; }
-.lockup-name .h1-suffix { display: block; margin-top: 6px; }
-/* Deliberate override of the brand blue: the lockup reads blue mark + near-black wordmark, the
-   way the supplied logo animation does. Delete this one rule to get the blue headline back. */
-.hero-lockup .h1-brand { color: var(--ink); }
-.hero-lead { font-size: 18px; color: var(--charcoal); max-width: 620px; }
-.hero-lead strong { color: var(--ink); }
-/* align-items: center overrides flex's default stretch — without it, .btn-pill (a plain
-   inline-block, unlike .btn-quote's own inline-flex/align-items:center) got stretched to match
-   .btn-quote's taller box (inflated by its 20px arrow) and its text stayed top-aligned inside the
-   extra height, reading as off-centre. This makes each button size to its own content instead. */
+/* Product-led hero on a flat white ground: copy left, the real parts right, the four
+   credentials docked as a strip underneath. No gradient, glow or drift — the parts are the
+   picture. */
+.hero { position: relative; padding: 64px 0 56px; background: var(--canvas); }
+.hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+              column-gap: 56px; row-gap: 48px; align-items: center; }
+.hero-title { font-size: 56px; line-height: 1.04; margin-bottom: 22px; max-width: 16ch; text-wrap: balance; }
+.hero-lead { font-size: 18px; line-height: 1.6; color: var(--charcoal); max-width: 560px; }
+.hero-lead strong { color: var(--ink); font-weight: 600; }
+/* align-items:center so each button sizes to its own content rather than flex-stretching to the
+   taller sibling (the quote button's arrow glyph is 20px). */
 .hero-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 32px; }
-/* hero credentials panel */
-.hero-badge {
-    background: #fff; border-radius: var(--r-card); box-shadow: var(--shadow-lift);
-    padding: 8px 28px; border: 1px solid var(--hairline);
+
+/* The parts: six trimmed cut-outs on the white ground, no box, 3 x 2. The middle column is pushed
+   down so the set staggers instead of reading as a tile grid. The images are square with their own
+   white margin and a baked-in soft shadow, so object-fit is not needed. Each part is a link into
+   the catalogue (see index.html), named by a pill on hover/focus.
+   minmax(0, 1fr), never a bare 1fr: the imgs carry width="800", and WebKit can size a bare-1fr
+   track to that intrinsic width, which pushed a part off the right edge on phones (sometimes, by
+   decode timing). Chrome never shows it. See CLAUDE.md "Mobile & touch invariants". */
+.hero-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 16px; align-content: center; }
+.hero-part { position: relative; display: block; min-width: 0; border-radius: 14px; }
+.hero-part img { display: block; width: 100%; height: auto; aspect-ratio: 1;
+                 transition: transform .45s var(--ease-out); }
+/* `translate`, NOT `transform`: heroIntro() tweens these with y, and GSAP owns `transform` (its
+   failsafe clears it). The standalone property composes with GSAP's and is never touched by it. */
+.hero-part:nth-child(3n+2) { translate: 0 44px; }
+/* The name: a small white pill at the foot of the part. Hidden with opacity, never display:none,
+   because it is the link's accessible name (the <img> is alt=""). */
+.hero-part-name { position: absolute; left: 50%; bottom: 4%; transform: translate(-50%, 6px);
+                  max-width: 100%; padding: 5px 12px; border-radius: var(--r-pill);
+                  background: #fff; border: 1px solid var(--hairline); box-shadow: var(--shadow-card);
+                  font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--ink);
+                  text-align: center; white-space: nowrap; opacity: 0; pointer-events: none;
+                  transition: opacity .25s var(--ease-out), transform .25s var(--ease-out); }
+.hero-part:hover .hero-part-name, .hero-part:focus-visible .hero-part-name { opacity: 1; transform: translate(-50%, 0); }
+.hero-part:focus-visible img { transform: scale(1.03); }
+@media (hover: hover) and (pointer: fine) {
+    .hero-part:hover img { transform: scale(1.03); }
 }
-.cred-item { padding: 18px 0; border-top: 1px solid var(--hairline); }
-.cred-item:first-child { border-top: none; }
-.cred-num { display: block; font-size: 34px; font-weight: 800; color: var(--primary); line-height: 1.05; }
-.cred-label { display: block; margin-top: 5px; font-size: 13.5px; color: var(--charcoal); }
-/* The first credential dropped its "3" numeral (redundant next to the 3-flag row below it), so its
-   label stands in as the row's headline instead of a plain caption — bolder/bigger than the other
-   labels, short of the 34px numeral size, which would wrap this 36-character phrase. margin-top: 0
-   overrides the base rule's 5px, which existed only to clear the numeral above it. */
-.cred-label.cred-label-lead { margin-top: 0; font-size: 16px; font-weight: 800; color: var(--primary); }
-/* The three partner countries, on their own line below the label rather than as a run-on tail of
-   it. The panel is the narrow 1fr of the hero's 1.5fr/1fr grid, so wrapping to two lines at
-   mid-widths is expected, not a break. Flags reuse the shared .flag classes further down. */
-.cred-countries { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 10px; }
+.hero-part:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
+/* Touch screens have no hover and a tap navigates straight away, so the names stay visible. */
+@media (hover: none) {
+    .hero-part-name { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Fact strip: the old credentials card, now one row under the copy and the parts. Same four
+   facts, same wording; a hairline above and between, no card. */
+.hero-badge { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.25fr;
+              border-top: 1px solid var(--hairline); margin-top: 20px; }
+.cred-item { padding: 22px 24px 0; border-left: 1px solid var(--hairline); }
+.cred-item:first-child { border-left: none; padding-left: 0; }
+.cred-num { display: block; font-size: 30px; font-weight: 500; letter-spacing: -.02em; color: var(--primary); line-height: 1.05; }
+.cred-label { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--charcoal); }
+/* The first credential has no numeral: the three-flag row below it already shows the count. Its
+   label stands in as the item's headline, so it gets the numeral's colour and more weight. */
+.cred-label.cred-label-lead { margin-top: 0; font-size: 16px; font-weight: 600; color: var(--ink); }
+.cred-countries { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 12px; }
 .cred-country { display: inline-flex; align-items: center; gap: 6px;
-                font-size: 12.5px; font-weight: 600; color: var(--ink); }
+                font-size: 13.5px; font-weight: 500; color: var(--ink); }
 .cred-country .flag { width: 18px; height: 12px; }
 
-/* brand chevrons echoing the ETS mark */
-.chevron { position: absolute; top: 0; height: 100%; width: 220px; background: var(--primary); opacity: .10; z-index: 1; }
-.chevron-left { left: -70px; clip-path: polygon(0 0, 55% 0, 100% 100%, 45% 100%); }
-.chevron-right { right: -70px; clip-path: polygon(45% 0, 100% 0, 55% 100%, 0 100%); background: var(--primary-bright); }
+/* F26: no one-word last lines. Headings balance their lines; running text avoids an orphan.
+   Browsers without text-wrap just wrap normally. Rules with their own text-wrap still win. */
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, figcaption, dd { text-wrap: pretty; }
 
 /* ---- About ---------------------------------------------------------------- */
-.about {
-    background-image: linear-gradient(180deg, var(--cloud) 0%, var(--primary-soft) 50%, var(--cloud) 100%);
-    background-size: 100% 220%;
-    animation: bgDrift 30s ease-in-out infinite;
-}
+.about { background: var(--canvas); }
 
 /* two-column intro */
 /* Headline left, lead copy right. The ratio favours the left because it now carries the
    40px h2; at 1.05/0.95 the two columns land within ~15px of each other in height, which is why
    align-items:center still reads as aligned rather than as a gap. */
 .about-intro { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; margin-bottom: 40px; }
-.about-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); margin-bottom: 24px; }
-.about-eyebrow i { font-style: normal; opacity: .5; }
-.about-intro-left h2 { font-size: 40px; line-height: 1.14; letter-spacing: -.01em; }
-.about-intro-left h2 .muted { color: var(--graphite); font-weight: 800; }
+.about-eyebrow { display: inline-block; font-size: 16px; font-weight: 600; color: var(--primary); margin-bottom: 18px; }
+.about-intro-left h2 { font-size: 44px; line-height: 1.1; }
 .about-lead { color: var(--charcoal); font-size: 16.5px; max-width: 58ch; }
 /* The right column is two paragraphs. Under the global * { margin: 0 } reset they would butt
    together with no gap at all; 14px matches .panel-intro p + p, which solves the same thing. */
@@ -278,16 +291,22 @@ img { max-width: 100%; }
    make the three tracks overflow their container on narrow desktops, which shoves the core off
    centre and makes every connector miss. Collapsing tracks keep the core centred at any width,
    so the 1040px breakpoint below is a readability call about card width, not a geometry rescue. */
-.about-hub { position: relative; max-width: 1120px; margin: 0 auto; min-height: 420px;
-             display: grid; grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr);
-             column-gap: 60px; row-gap: 26px; align-items: center; }
+/* The contract's two numbers, derived from the circle and the gap so the wide-screen tiers can grow
+   both: --hub-d is the 45deg offset (120px at 340, hence 6/17), --hub-reach the card's inner edge. */
+.about-hub { --hub-core: 340px; --hub-gap: 60px;
+             --hub-d: calc(var(--hub-core) * 6 / 17); --hub-reach: calc(var(--hub-core) / 2 + var(--hub-gap));
+             position: relative; max-width: 1120px; margin: 0 auto; min-height: 420px;
+             display: grid; grid-template-columns: minmax(0, 1fr) var(--hub-core) minmax(0, 1fr);
+             column-gap: var(--hub-gap); row-gap: 26px; align-items: center; }
 
 /* centre plate */
 .hub-core { grid-column: 2; grid-row: 1 / span 2; justify-self: center; position: relative;
-            width: 340px; height: 340px; border-radius: 50%; display: grid; place-items: center;
+            width: var(--hub-core); height: var(--hub-core); border-radius: 50%; display: grid; place-items: center;
             background: radial-gradient(circle at 50% 42%, #fff 0%, var(--mist) 62%, var(--primary-soft) 100%);
             box-shadow: 0 0 0 12px rgba(37,101,165,.05), 0 10px 26px rgba(14,42,69,.10); }
-.hub-mark { width: 52%; height: auto; }
+/* The logo video fills the plate edge to edge; its frames carry this same gradient, clipped here
+   to the circle. Absolute, so the ≤1040px rule's aspect-ratio still sizes .hub-core on its own. */
+.hub-video { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
 /* the four dots each connector terminates on, at 45deg around the circle */
 /* Centred on its coordinate with negative margins, NOT translate(-50%,-50%): aboutHub() tweens
@@ -295,32 +314,38 @@ img { max-width: 100%; }
    translate — which leaves every dot 4.5px off its point, and the connectors short of it. */
 .hub-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
            background: var(--primary); box-shadow: 0 0 0 3.5px #fff, 0 0 0 4.5px var(--fog); }
-.hub-dot-tl { left: calc(50% - 120px); top: calc(50% - 120px); }
-.hub-dot-bl { left: calc(50% - 120px); top: calc(50% + 120px); }
-.hub-dot-tr { left: calc(50% + 120px); top: calc(50% - 120px); }
-.hub-dot-br { left: calc(50% + 120px); top: calc(50% + 120px); }
+.hub-dot-tl { left: calc(50% - var(--hub-d)); top: calc(50% - var(--hub-d)); }
+.hub-dot-bl { left: calc(50% - var(--hub-d)); top: calc(50% + var(--hub-d)); }
+.hub-dot-tr { left: calc(50% + var(--hub-d)); top: calc(50% - var(--hub-d)); }
+.hub-dot-br { left: calc(50% + var(--hub-d)); top: calc(50% + var(--hub-d)); }
 
 /* Connectors: one short horizontal run from the card's inner edge to the dot on the circle, and
    no further. They used to be elbows continuing past the card to a badge at the hub's outer
    corner, which meant passing behind the card — dropped along with the corner badges. Spanning
    only the column gap, they overlap nothing, so they need no z-index handling. */
-.hub-link { position: absolute; height: 0; border-top: 1.5px solid rgba(37,101,165,.28);
-            pointer-events: none; }
-.hub-link-tl { left: calc(50% - 230px); right: calc(50% + 120px); top: calc(50% - 120px); }
-.hub-link-bl { left: calc(50% - 230px); right: calc(50% + 120px); top: calc(50% + 120px); }
-.hub-link-tr { right: calc(50% - 230px); left: calc(50% + 120px); top: calc(50% - 120px); }
-.hub-link-br { right: calc(50% - 230px); left: calc(50% + 120px); top: calc(50% + 120px); }
+/* A solid mid blue with a white edge, so the bottom two stay visible over the About ground's blue
+   patch (a see-through line took the ground's colour and vanished). */
+.hub-link { position: absolute; height: 0; border-top: 1.5px solid color-mix(in srgb, var(--primary) 55%, #fff);
+            box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+/* The lines end at the dots' centres, so the dots must paint above them. The z-index goes on the core, not the dots: the dots are
+   children of .hub-core, which aboutHub() leaves with a GSAP transform, and that transform makes the
+   core its own stacking context, so a z-index on a dot can't lift it above the later .hub-links. */
+.hub-core { z-index: 1; }
+.hub-link-tl { left: calc(50% - var(--hub-reach)); right: calc(50% + var(--hub-d)); top: calc(50% - var(--hub-d)); }
+.hub-link-bl { left: calc(50% - var(--hub-reach)); right: calc(50% + var(--hub-d)); top: calc(50% + var(--hub-d)); }
+.hub-link-tr { right: calc(50% - var(--hub-reach)); left: calc(50% + var(--hub-d)); top: calc(50% - var(--hub-d)); }
+.hub-link-br { right: calc(50% - var(--hub-reach)); left: calc(50% + var(--hub-d)); top: calc(50% + var(--hub-d)); }
 
 /* fact cards */
 .hub-card { background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-card);
-            box-shadow: var(--shadow-lift); padding: 20px 20px 22px; }
+            box-shadow: var(--shadow-card); padding: 20px 20px 22px; }
 .hub-card-tl { grid-column: 1; grid-row: 1; }
 .hub-card-bl { grid-column: 1; grid-row: 2; }
 .hub-card-tr { grid-column: 3; grid-row: 1; }
 .hub-card-br { grid-column: 3; grid-row: 2; }
-.hub-title { font-size: 19px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.hub-title { font-size: 19px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
 .hub-title b { color: var(--primary); }
-.hub-text { margin-top: 8px; font-size: 13.5px; font-weight: 600; line-height: 1.5; color: var(--graphite); }
+.hub-text { margin-top: 8px; font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--charcoal); }
 
 /* The badge sits in the card's normal flow, above the title, and MUST STAY THERE. It was
    absolutely positioned at .about-hub's outer corners once, which broke the moment the page
@@ -357,25 +382,34 @@ img { max-width: 100%; }
 /* ---- Section scaffolding -------------------------------------------------- */
 section { padding: var(--gap-section) 0; }
 .section-head { max-width: 720px; margin-bottom: 40px; }
-.section-head h2 { font-size: 38px; font-weight: 800; letter-spacing: -.01em; }
-.section-subtext { margin-top: 14px; color: var(--charcoal); font-size: 17px; }
+.section-head h2 { font-size: 44px; line-height: 1.1; }
+.section-subtext { margin-top: 14px; color: var(--charcoal); font-size: 17px; text-wrap: balance; }
 
-.products {
-    background-image: linear-gradient(180deg, var(--cloud) 0%, var(--primary-soft) 50%, var(--cloud) 100%);
-    background-size: 100% 220%;
-    animation: bgDrift 30s ease-in-out infinite;
-}
+/* Flat grounds (no gradients, no drift). The rhythm down the page: hero white · clients cloud ·
+   about white · manufacturers NAVY · products cloud · capabilities white · contact/footer navy. */
+.products { background: var(--cloud); }
+
+/* The one dark band mid-page. Its head flips to light text; the cards stay white. */
+.manufacturers { background: var(--navy); }
+.manufacturers .eyebrow { color: var(--primary-soft); }
+.manufacturers .section-head h2 { color: #fff; }
+.manufacturers .section-subtext { color: rgba(255,255,255,.78); }
 
 /* ---- Category tabs -------------------------------------------------------- */
-.cat-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+/* A segmented control: one white track holding all six, the active one filled. inline-flex so the
+   track hugs the tabs instead of running the full width; it wraps on narrow screens, which is why
+   the radius is a fixed 26px rather than a pill (a pill on a two-row box turns into a lozenge). */
+.cat-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 32px;
+            background: #fff; border: 1px solid var(--hairline); border-radius: 26px; box-shadow: var(--shadow-card); }
 .cat-tab {
     font-family: var(--ff); font-weight: 600; font-size: 14.5px; cursor: pointer;
-    background: #fff; color: var(--ink); border: 1px solid var(--hairline);
-    border-radius: var(--r-pill); padding: 10px 20px; transition: all .2s;
+    background: transparent; color: var(--graphite); border: 0;
+    border-radius: var(--r-pill); padding: 10px 20px;
+    transition: background-color .2s ease, color .2s ease;
 }
-.cat-tab:hover { border-color: var(--primary); color: var(--primary); }
-.cat-tab.is-active { background: var(--primary); color: #fff; border-color: var(--primary); }
-.cat-tab.is-active:hover { background: var(--primary-deep); color: #fff; border-color: var(--primary-deep); }
+.cat-tab:hover { background: var(--cloud); color: var(--ink); }
+.cat-tab.is-active { background: var(--primary); color: #fff; }
+.cat-tab.is-active:hover { background: var(--primary-deep); color: #fff; }
 
 .cat-panel { display: none; }
 .cat-panel.is-active { display: block; animation: fade .35s ease; }
@@ -389,7 +423,7 @@ section { padding: var(--gap-section) 0; }
 }
 
 /* manufacturer badge + flags */
-.mfr-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--graphite); text-transform: uppercase; letter-spacing: .06em; }
+.mfr-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--graphite); }
 .flag { display: inline-block; width: 22px; height: 15px; border-radius: 2px; background: var(--steel); flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
 .flag-de { background: linear-gradient(#000 33.3%, #d00 33.3% 66.6%, #ffce00 66.6%); }
 .flag-at { background: linear-gradient(#c8102e 33.3%, #fff 33.3% 66.6%, #c8102e 66.6%); }
@@ -402,14 +436,32 @@ section { padding: var(--gap-section) 0; }
     background: #000095 radial-gradient(circle at 50% 50%, #fff 0 26%, transparent 27%); }
 
 /* photo-left / copy-right feature layout — machine is never cropped, no dead space beside it */
-.panel-feature { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; margin-bottom: 26px; }
-.panel-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--cloud); border-radius: var(--r-card); display: block; }
+.panel-feature { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: center; margin-bottom: 26px; }
+/* 3:2 and cover (F7, 2026-12-06). It was 4:3 + contain on --cloud: the bands were invisible on the
+   ground, so each photo floated in its box with square corners while the rounding sat on the empty
+   box. Three of the six photos are ~3:2 already and barely crop; Autoconer (1.2) loses a thin band
+   top and bottom, Twin Discs (portrait 0.83) keeps its middle, the spinning positions. */
+.panel-photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 50%; background: var(--cloud); border-radius: var(--r-card); display: block; }
+/* Navels Machine.jpg is 2.3:1; centred, it would keep the far-left end panel and lose spinning
+   positions on the right. 30% keeps more of the row. */
+.panel-photo.photo-left { object-position: 30% 50%; }
 .panel-intro { margin-bottom: 0; }
 .panel-intro h3 { font-size: 26px; margin: 10px 0 10px; }
 .panel-intro p { color: var(--ink); max-width: 680px; }
 /* Only Rotors currently has more than one <p> here (Rotor cup & bearing, then SolidRotor) —
    inert everywhere else. 14px matches .panel-note's bottom margin below. */
 .panel-intro p + p { margin-top: 14px; }
+/* Every panel ends its intro with an "Enquire about …" pill. After .info-tags the list's own 18px
+   bottom margin spaces it; Ring Frame and Navels have no tags, so the pill follows the <p>. */
+.panel-intro p + .btn-outline { margin-top: 18px; }
+/* Autocoro's cross-link line (F13) sits between the chips and the enquire pill; the pill's 18px
+   is the gap, so the note's own 14px bottom margin is dropped (inline-flex margins don't collapse). */
+.panel-intro .panel-xref { margin-bottom: 0; }
+/* Complete Rotors' "Know your rotor type?" line (F3, 2026-12-07) is followed by the two-pill row
+   rather than a lone pill, so the same 18px gap is given to that row. */
+.panel-intro .panel-xref + .toolbar-actions { margin-top: 18px; }
+/* Keeps a measurement or model range on one line ("Autocoro 8–11", "28–46 mm", "twin discs"). */
+.nobr { white-space: nowrap; }
 
 /* ---- Spec tables (Rotors order-number lookup) ----------------------------- */
 .rotor-tables { margin-top: 28px; }
@@ -432,9 +484,20 @@ section { padding: var(--gap-section) 0; }
     background: #fff;
     border: 1px solid var(--hairline);
     border-radius: var(--r-card);
-    box-shadow: var(--shadow-lift);
+    box-shadow: var(--shadow-card);
     padding: 18px 22px;
 }
+/* End-of-range box (F13), built by wirePanelEnds(): same white card as the callouts, copy left,
+   the panel's own cloned buttons right; it wraps to a stack when the row runs out of room. */
+.panel-end {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 18px 32px; margin-top: 40px; padding: 22px 26px;
+    background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+}
+.panel-end-copy { flex: 1 1 320px; max-width: 580px; }
+.panel-end-title { font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; margin-bottom: 4px; }
+.panel-end-copy p:not(.panel-end-title) { font-size: 14.5px; color: var(--charcoal); text-wrap: balance; }
 /* A .panel-callout can hold more than a single paragraph (e.g. the steel-belt fitment list) —
    the global `* { margin: 0 }` reset means its child <p>/<ul> butt together without this. */
 .panel-callout > * + * { margin-top: 10px; }
@@ -443,11 +506,13 @@ section { padding: var(--gap-section) 0; }
 .callout-list li { position: relative; padding-left: 16px; }
 .callout-list li::before { content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
 .callout-list li + li { margin-top: 6px; }
-.table-scroll { overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--r-card); background: #fff; margin-bottom: 8px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--r-card); background: #fff; box-shadow: var(--shadow-card); margin-bottom: 8px; }
 .spec-table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
 .spec-table th, .spec-table td { padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--hairline); }
-.spec-table thead th { background: var(--cloud); font-weight: 700; color: var(--ink); text-transform: uppercase; font-size: 12px; letter-spacing: .04em; }
+.spec-table thead th { background: var(--cloud); font-weight: 600; color: var(--ink); text-transform: uppercase; font-size: 12px; letter-spacing: .04em; }
 .spec-table tbody tr:last-child td { border-bottom: none; }
+/* Tabular figures so rpm, mm and hours line up down a column. */
+.spec-table td { font-variant-numeric: tabular-nums; }
 .spec-table tbody tr:hover { background: var(--primary-soft); }
 
 /* ---- Rotor spec-sheet drawing (Complete Rotors panel) --------------------- */
@@ -458,11 +523,24 @@ section { padding: var(--gap-section) 0; }
 .rotor-spec-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .rotor-spec-svg text { font-family: var(--ff); font-variant-numeric: tabular-nums; }
 .rotor-spec img { display: block; width: 100%; height: auto; border-radius: var(--r-card); }
+/* Hand-placed product figures open the photo viewer like the catalogue cards do: the <img> sits in
+   a <button class="spec-zoom" data-img data-label> (wireLightbox() matches [data-img], so no JS).
+   Reset to an invisible block box so every .rotor-spec img rule above and below still applies;
+   it clips the 1.03 hover zoom (polish block) to the image's rounded frame. */
+.spec-zoom { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit;
+    cursor: zoom-in; border-radius: var(--r-card); overflow: hidden; }
 /* The two steel-belt drawings (Ring Frame panel) are landscape catalogue pages at roughly
    3:2, not the square rotor SVG or a portrait product photo. At 420px their dimension
    letters and the "(number of hole rows)" annotations are too small to read, so they get
    their own width — .rotor-spec img's sizing above still applies unchanged. */
 .rotor-spec.spec-wide { max-width: 980px; }
+/* The 3D loop beside the dimensioned drawing: two views of one rotor. Stacks at ≤900px. The video
+   is rendered on pure #fff, so it sits in a white card and no ground colour has to match. */
+.rotor-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: center;
+             max-width: 900px; margin: 0 auto 30px; }
+.rotor-duo .rotor-spec { margin: 0 auto; width: 100%; }
+.rotor-3d-video { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #fff;
+                  border: 1px solid var(--hairline); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
 
 /* Two product photos side by side above a type list (rotor cup/bearing, SolidRotor).
    The fixed height + object-fit is load-bearing, not tidying: these four photos run from
@@ -471,7 +549,7 @@ section { padding: var(--gap-section) 0; }
    pair. Same class of trap as .part-photo{min-height:0}, different mechanism. All four are
    shot on white, so letterboxing against #fff is invisible — keep that background if the
    photos are ever re-shot on a different backdrop. */
-.rotor-photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 640px; margin: 0 auto 22px; }
+.rotor-photo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 640px; margin: 0 auto 22px; }
 .rotor-photo-pair .rotor-spec { max-width: none; margin: 0; }
 .rotor-photo-pair .rotor-spec img { height: 260px; object-fit: contain; background: #fff; }
 .rotor-photo-pair .rotor-spec-cap { margin-top: 10px; }
@@ -483,24 +561,12 @@ section { padding: var(--gap-section) 0; }
 /* The tables' ruled borders run to the very edge of each image, so the white padding keeps
    .rotor-spec img's 16px rounded corners from clipping them. */
 .rotor-photo-pair.tech-pair .rotor-spec img { height: auto; padding: 12px; border: 1px solid var(--hairline);
-                                              box-shadow: var(--shadow-lift); }
+                                              box-shadow: var(--shadow-card); }
 .rotor-photo-pair.tech-pair .rotor-spec-cap { margin: 0 auto 10px; }
 
 /* index ring — the only animated element; one turn per 90s, ambient */
 @keyframes rotorIndex { to { transform: rotate(360deg); } }
 
-/* Ambient section-background drift, same "CSS keyframes, not GSAP" convention as
-   rotorIndex/scrollTrack. Two variants because the hero's background has 3 comma-separated
-   layers (two radial glows + the linear gradient) while .about/.products/.capabilities have
-   just 1 — background-position keyframe values must match each rule's own layer count. */
-@keyframes bgDrift {
-    0%, 100% { background-position: 0% 0%; }
-    50%      { background-position: 0% 100%; }
-}
-@keyframes bgDriftHero {
-    0%, 100% { background-position: 0% 0%, 0% 0%, 0% 0%; }
-    50%      { background-position: 0% 0%, 0% 0%, 0% 100%; }
-}
 .rotor-index {
     /* both circles are concentric, so the group's fill-box centre is exactly the
        rotor centre — no need to hardcode 300/210 here */
@@ -524,11 +590,11 @@ section { padding: var(--gap-section) 0; }
 /* Ø dimension line */
 .dim-ext, .dim-line { fill: none; stroke: var(--graphite); stroke-width: .9; opacity: .45; }
 .dim-arrow { fill: var(--graphite); opacity: .7; }
-.dim-label { fill: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: .01em; }
+.dim-label { fill: var(--ink); font-size: 19px; font-weight: 600; letter-spacing: .01em; }
 
 /* speed note leader */
 .spec-leader { fill: none; stroke: var(--graphite); stroke-width: .9; opacity: .45; }
-.spec-note { fill: var(--graphite); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.spec-note { fill: var(--graphite); font-size: 13px; font-weight: 600; letter-spacing: .08em; }
 
 .rotor-spec-cap { font-size: 13px; line-height: 1.6; color: var(--ink); max-width: 62ch; margin: 14px auto 0; }
 
@@ -537,7 +603,7 @@ section { padding: var(--gap-section) 0; }
 .coating-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; margin-top: 14px; }
 .coating-list > div { display: flex; align-items: baseline; gap: 12px; }
 /* same chip treatment as .info-tags li, so the key reads as part of the same system */
-.coating-list dt { flex: none; min-width: 46px; text-align: center; font-size: 13px; font-weight: 700; color: var(--primary-deep); background: var(--primary-soft); border-radius: var(--r-badge); padding: 5px 10px; }
+.coating-list dt { flex: none; min-width: 46px; text-align: center; font-size: 13px; font-weight: 600; color: var(--primary-deep); background: var(--primary-soft); border-radius: var(--r-badge); padding: 5px 10px; }
 .coating-list dd { color: var(--charcoal); font-size: 14.5px; }
 /* footnote carrying the values that are identical on every row of a table */
 .spec-foot { font-size: 13px; margin: 10px 0 20px; }
@@ -546,18 +612,22 @@ section { padding: var(--gap-section) 0; }
 .rotor-type-list li { font-size: 14px; font-variant-numeric: tabular-nums; }
 
 /* ---- Navel photo cards ---------------------------------------------------- */
-.navel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 16px; }
-.navel-card { background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow-lift); display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
-.navel-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-float); }
+/* Each Broell series is exactly 4 cards, so the grid runs 4 / 2 / 1 columns (F8, 2026-12-06).
+   auto-fill with a 185px minimum gave 6 tracks at 1200px, leaving two empty slots after every
+   series. The 820/440 steps are where a column would drop under that same 185px. */
+.navel-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 820px) { .navel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .navel-grid { grid-template-columns: minmax(0, 1fr); } }
+.navel-card { background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow-card); display: flex; flex-direction: column; }
 /* Also a <button> — see the note on .part-photo above. */
 .navel-photo { aspect-ratio: 4 / 3; background: #14170f; display: flex; align-items: center; justify-content: center;
     width: 100%; padding: 0; border: none; font: inherit; color: inherit; cursor: zoom-in; }
 .navel-photo img { width: 100%; height: 100%; object-fit: cover; }
 .navel-info { padding: 14px 15px 16px; }
-.navel-info .type { font-size: 18px; font-weight: 800; color: var(--primary-deep); }
-.navel-info .series { display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--graphite); margin: 2px 0 12px; }
+.navel-info .type { font-size: 18px; font-weight: 600; color: var(--primary-deep); }
+.navel-info .series { display: block; font-size: 13px; font-weight: 500; color: var(--graphite); margin: 2px 0 12px; }
 .navel-spec { font-size: 13.5px; color: var(--charcoal); margin-bottom: 4px; }
-.navel-spec b { color: var(--ink); font-weight: 700; }
+.navel-spec b { color: var(--ink); font-weight: 600; }
 .navel-benefits { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .navel-benefits li { font-size: 11.5px; font-weight: 600; color: var(--primary-deep); background: var(--primary-soft); border-radius: var(--r-badge); padding: 4px 9px; }
 .machines-note { margin-top: 28px; background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-card); padding: 20px 24px; }
@@ -570,19 +640,23 @@ section { padding: var(--gap-section) 0; }
 /* 16px is a hard floor, not a style choice: iOS Safari auto-zooms the whole page when a focused
    input is under 16px and never zooms back out. .contact-form input/textarea sets it for the same
    reason. Don't shrink this to fit a layout. */
-.parts-search { flex: 1 1 320px; min-width: 240px; font-family: var(--ff); font-size: 16px; padding: 12px 16px; border: 1.5px solid var(--steel); border-radius: var(--r-btn); background: #fff; }
+.parts-search { flex: 1 1 320px; min-width: 240px; font-family: var(--ff); font-size: 16px; padding: 12px 16px; border: 1.5px solid var(--field-line); border-radius: var(--r-btn); background: #fff; }
 .parts-search:focus { outline: none; border-color: var(--primary); }
 .toolbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .parts-count { font-size: 13px; color: var(--ink); margin-bottom: 18px; }
 
 .parts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 14px; }
+/* two cards a row on every phone: under 379px the 158px minimum left room for only one */
+@media (max-width: 420px) {
+    .parts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 /* Twin Discs has only 4 cards, not the dozens Autoconer/Autocoro/Ring Frame render — auto-fill
    at the shared 158px floor leaves them small with empty reserved tracks. auto-fit collapses
    those unused tracks so the 4 real cards stretch to fill the row, and the higher floor further
    enlarges them. Scoped to this one grid, not the shared rule above. */
 #twinDiscParts { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.part-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-badge); overflow: hidden; transition: transform .18s, border-color .18s, box-shadow .18s; }
-.part-card:hover { border-color: var(--primary); box-shadow: var(--shadow-lift); transform: translateY(-3px); }
+.part-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-card); }
+.part-card:hover { border-color: var(--primary-soft); }
 /* min-height:0 is load-bearing, not tidying. .part-photo is a flex item of the column-flex
    .part-card, so its default min-height:auto resolves to its content's height — a portrait
    crop (e.g. 246x579) then forced the box to 403px and silently overrode aspect-ratio,
@@ -595,11 +669,11 @@ section { padding: var(--gap-section) 0; }
 .part-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .part-fallback { width: 40px; height: 40px; color: var(--steel); }
 .part-text { padding: 10px 12px 12px; }
-.part-text .code { display: block; font-size: 11px; font-weight: 700; letter-spacing: .03em; color: var(--primary); margin-bottom: 2px; }
+.part-text .code { display: block; font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--primary); margin-bottom: 2px; }
 .part-text .en { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.25; }
 
 /* grouped (Autocoro) */
-.parts-group-title { grid-column: 1 / -1; font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--primary-deep); margin: 22px 0 4px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); }
+.parts-group-title { grid-column: 1 / -1; font-size: 19px; font-weight: 600; letter-spacing: -.01em; color: var(--primary-deep); margin: 22px 0 4px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); }
 /* These headings are the Products dropdown's sub-category anchor targets. The navbar is
    position:sticky at 84px, so without this a hash jump lands with the heading under it. */
 .parts-group-title, .ring-group-title { scroll-margin-top: 100px; }
@@ -609,11 +683,42 @@ section { padding: var(--gap-section) 0; }
    landed underneath the navbar. #home is a <header> and deliberately not matched: it is the top of
    the page, where a scroll margin clamps to 0 anyway. Keep this equal to the 100px above. */
 section[id] { scroll-margin-top: 100px; }
+/* Single catalogue cards are link targets too (the hero parts link to #part-<photo basename>, ids
+   stamped by partCard()/renderNavels()). Same 100px, which is also what offTarget() checks against. */
+.part-card[id], .navel-card[id] { scroll-margin-top: 100px; }
+/* The card a link landed on gets .is-target for 2.4s (script.js flashTarget()): a brand-blue ring
+   that pulses twice, so the visitor can see which card was meant in a grid of 27-40. Under reduced
+   motion the ring is simply there and then removed. */
+.part-card.is-target, .navel-card.is-target { animation: targetRing 1.2s var(--ease-out) 2; }
+@keyframes targetRing {
+    0%   { box-shadow: var(--shadow-card), 0 0 0 0 rgba(37,101,165,.55); }
+    35%  { box-shadow: var(--shadow-card), 0 0 0 4px rgba(37,101,165,.55); }
+    100% { box-shadow: var(--shadow-card), 0 0 0 14px rgba(37,101,165,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .part-card.is-target, .navel-card.is-target { animation: none !important; box-shadow: var(--shadow-card), 0 0 0 3px var(--primary); }
+}
 .parts-group-title:first-child { margin-top: 0; }
 .parts-empty { grid-column: 1 / -1; color: var(--graphite); padding: 24px 0; font-size: 15px; }
+/* The message and the "Enquire about “…”" button (setEmptyState() in script.js). The button is
+   the shared .btn-outline.btn-sm pill, so it already gets the 44px touch size at ≤640px.
+   Both repeat the visitor's query, so both may break anywhere: one long unbroken token (a pasted
+   URL, a held-down key) otherwise widened the whole page to 1700px on a phone. */
+.parts-empty { overflow-wrap: anywhere; }
+.parts-empty-msg { display: block; }
+/* "Listed under:" range buttons (F24): the query found nothing here but matches in other ranges. */
+.parts-empty-ranges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+.parts-empty-lead { font-weight: 600; color: var(--ink); }
+.parts-toolbar, [data-search] { scroll-margin-top: 100px; }
+.parts-empty-cta { margin-top: 12px; max-width: 100%; }
+/* Folded long tables (F9, wireRowCollapse() in script.js): rows past the first N hide until the
+   visitor expands the table or types a search. A class, not inline display, which is the search
+   filter's. */
+.rows-collapsed .row-extra { display: none; }
+.rows-toggle { margin-top: 12px; }
 
 /* Ring frame groups */
-.ring-group-title { font-size: 18px; font-weight: 800; color: var(--ink); margin: 34px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); }
+.ring-group-title { font-size: 19px; font-weight: 600; color: var(--primary-deep); margin: 34px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); }
 /* Gap goes on every heading, with the first one pulled back in — the panel now has four of
    these and they follow different things (a parts grid, a .spec-foot note, a figure). The
    earlier `:nth-of-type(2), .parts-grid + …` pair keyed off DOM position and silently
@@ -629,25 +734,42 @@ section[id] { scroll-margin-top: 100px; }
 .ring-grid { margin-bottom: 8px; grid-auto-rows: 1fr; }
 
 /* ---- Manufacturers -------------------------------------------------------- */
-.mfr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
-.mfr-card { background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-card); box-shadow: var(--shadow-lift); padding: 28px 24px; transition: transform .2s, box-shadow .2s; }
-.mfr-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-float); }
-.mfr-card h3 { font-size: 19px; margin: 16px 0 2px; }
-.mfr-country { display: block; font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
-.mfr-card p { color: var(--charcoal); font-size: 14.5px; }
-.mfr-logo { height: 48px; width: auto; max-width: 100%; object-fit: contain; display: block; }
+/* Each card: logo on its own plate, name, flag + country, one line, then a foot row of links into
+   the catalogue. The links are a[data-cat], so wireTabs() opens the right panel with no JS change.
+   The card itself doesn't lift (it is not one link; Samatex carries three); the links answer. */
+.mfr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.mfr-card { display: flex; flex-direction: column; background: #fff; border-radius: var(--r-card);
+            box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 10px 28px rgba(0,0,0,.18); padding: 14px 14px 22px; }
+.mfr-plate { display: flex; align-items: center; justify-content: center; height: 112px;
+             background: #f6f9fc; border: 1px solid var(--hairline); border-radius: 12px; padding: 18px 22px; }
+.mfr-logo { max-height: 56px; width: auto; max-width: 100%; object-fit: contain; display: block;
+            mix-blend-mode: multiply; }
+.mfr-card h3 { font-size: 20px; margin: 20px 10px 4px; }
+.mfr-country { display: inline-flex; align-items: center; gap: 8px; margin: 0 10px 12px;
+               font-size: 14px; font-weight: 600; color: var(--graphite); }
+.mfr-country .flag { flex: 0 0 auto; }
+.mfr-card p { color: var(--charcoal); font-size: 14.5px; margin: 0 10px; }
+.mfr-links { display: flex; flex-wrap: wrap; gap: 8px 6px; margin: auto 6px 0; padding-top: 20px; }
+.mfr-links a { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px;
+               font-size: 13px; font-weight: 600; color: var(--primary);
+               border: 1px solid var(--hairline); border-radius: var(--r-pill);
+               transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+.mfr-links a:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+.mfr-arrow { display: inline-block; transition: transform .25s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+    .mfr-links a:hover .mfr-arrow { transform: translateX(3px); }
+}
 
 /* ---- Capabilities --------------------------------------------------------- */
-.capabilities {
-    background-image: linear-gradient(180deg, var(--cloud) 0%, var(--primary-soft) 50%, var(--cloud) 100%);
-    background-size: 100% 220%;
-    animation: bgDrift 30s ease-in-out infinite;
-}
-.cap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
-.cap-card { background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-card); box-shadow: var(--shadow-lift); padding: 34px 30px; }
-.cap-num { font-size: 15px; font-weight: 800; color: var(--primary); letter-spacing: .1em; }
-.cap-card h3 { font-size: 21px; margin: 12px 0 10px; }
-.cap-card p { color: var(--charcoal); }
+/* An open, type-led list: no boxes. A 2px mid-blue line on top, a large numeral, the title, the copy. These
+   cards do nothing on click, so they carry no card chrome and don't move. */
+.capabilities { background: var(--canvas); }
+.cap-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; }
+.cap-card { border-top: 2px solid color-mix(in srgb, var(--primary) 55%, #fff); padding-top: 22px; }
+.cap-num { display: block; font-size: 44px; font-weight: 500; line-height: 1; letter-spacing: -.02em;
+           color: var(--primary); font-variant-numeric: tabular-nums; }
+.cap-card h3 { font-size: 20px; margin: 22px 0 10px; }
+.cap-card p { color: var(--charcoal); font-size: 15px; }
 
 /* ---- Contact -------------------------------------------------------------- */
 .contact { background: var(--navy); color: #fff; }
@@ -656,14 +778,14 @@ section[id] { scroll-margin-top: 100px; }
 .contact-copy p { color: rgba(255,255,255,.78); margin-top: 14px; max-width: 480px; }
 .contact-details { list-style: none; margin-top: 28px; }
 .contact-details li { padding: 12px 0; border-top: 1px solid rgba(255,255,255,.14); font-size: 15px; color: rgba(255,255,255,.9); }
-.contact-details li span { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary-soft); margin-bottom: 3px; }
+.contact-details li span { display: block; font-size: 13px; font-weight: 600; color: var(--primary-soft); margin-bottom: 3px; }
 .contact-details a { color: #fff; }
 .contact-details address { font-style: normal; line-height: 1.5; }
 /* The site's other inline icons (.hub-badge svg) are line art — fill:none; stroke:currentColor.
    The LinkedIn mark is a solid glyph, so it needs the opposite. Scoped to .li-icon so a future
    "unify the icon CSS" pass can't blank it.
-   inline-flex is on .contact-li, NOT .contact-details a — the Phone row holds two anchors split by
-   a "·" and restyling every anchor in the list would disturb that spacing.
+   inline-flex is on .contact-li, NOT .contact-details a — the Phone row's two .tel-links carry
+   their own layout (F14), and restyling every anchor in the list would fight it.
    flex:0 0 auto for the .nav-toggle reason: a near-empty flex item can otherwise be shrunk away.
    Both icon selectors are qualified with .contact-details so they outweigh the row-LABEL rule
    `.contact-details li span` (0,1,2) above — that one also matches this <span> wrapper, and a bare
@@ -672,15 +794,46 @@ section[id] { scroll-margin-top: 100px; }
 .contact-li { display: inline-flex; align-items: center; gap: 8px; }
 .contact-details .li-icon { flex: 0 0 auto; width: 16px; height: 16px; color: inherit; margin-bottom: 0; }
 .contact-details .li-icon svg { width: 100%; height: 100%; fill: currentColor; }
+/* Phone numbers (F14): a handset glyph before each, side by side; at <=640px they become
+   full-width call buttons. Line art like .hub-badge, so fill:none + stroke. */
+.tel-links { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 6px; }
+.tel-link { display: inline-flex; align-items: center; gap: 8px; }
+.tel-link svg { flex: 0 0 auto; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .contact-form { background: #fff; border-radius: var(--r-card); padding: 38px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-float); }
-.contact-form input, .contact-form textarea { width: 100%; font-family: var(--ff); font-size: 16px; padding: 15px 17px; border: 1.5px solid var(--steel); border-radius: var(--r-btn); background: #fff; color: var(--ink); }
+.contact-form input, .contact-form textarea { width: 100%; font-family: var(--ff); font-size: 16px; padding: 15px 17px; border: 1.5px solid var(--field-line); border-radius: var(--r-btn); background: #fff; color: var(--ink); }
 .contact-form input:focus, .contact-form textarea:focus { outline: none; border-color: var(--primary); }
 .contact-form textarea { resize: vertical; }
+/* Visible labels (F2). Placeholders are examples only, in --graphite so they never read as a typed
+   value; the label carries the name. The one optional field says so; the three required ones carry
+   the required attribute and are named by wireForm() if left empty. */
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.field-optional { font-weight: 400; color: var(--graphite); }
+.contact-form ::placeholder { color: var(--graphite); opacity: 1; }
+.contact-form [aria-invalid="true"] { border-color: var(--error); }
+.contact-form [aria-invalid="true"]:focus { border-color: var(--error); box-shadow: 0 0 0 3px rgba(180,35,24,.14); }
 /* Sized here, not in the shared .btn-primary/.btn-outline/.btn-submit rule — that one
    governs every button on the site. Same specificity, later in the file, so it wins. */
 .btn-submit { background: var(--primary); color: #fff; border: none; font-size: 15px; padding: 16px 26px; }
 .btn-submit:hover { background: var(--primary-deep); }
+/* While wireForm() is sending ("Sending…"), the button is disabled: it reads as busy and stops
+   answering the pointer. Listed with :hover so the hover lift and colour can't win. */
+.btn-submit:disabled, .btn-submit:disabled:hover {
+    background: var(--primary); opacity: .7; cursor: progress; transform: none;
+}
 .form-status { font-size: 14px; font-weight: 600; color: var(--primary-deep); min-height: 1px; }
+.form-status.is-error { color: var(--error); }
+/* Sent confirmation (F21). */
+.form-status.is-success { padding: 16px 18px; border: 1px solid var(--hairline); border-radius: var(--r-card);
+                          background: var(--mist); color: var(--ink); font-weight: 400; line-height: 1.55; }
+.form-status-title { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-weight: 600; color: var(--primary-deep); }
+.form-status-title svg { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2;
+                         stroke-linecap: round; stroke-linejoin: round; }
+.form-status-body { display: block; overflow-wrap: anywhere; }
+.form-status a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* Written by wireForm() under each field that failed (F11). Empty and hidden until then. */
+.field-error { font-size: 14px; font-weight: 500; color: var(--error); }
+.field-error[hidden] { display: none; }
 .form-status.show { padding-top: 4px; }
 
 /* ---- Footer --------------------------------------------------------------- */
@@ -707,40 +860,42 @@ section[id] { scroll-margin-top: 100px; }
 .no-scroll { overflow: hidden; }
 
 .lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(10,20,32,.92); display: none; align-items: center; justify-content: center; }
-.lightbox.open { display: flex; }
-.lb-img { max-width: 88vw; max-height: 86vh; border-radius: 6px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+/* A column: photo, then .lb-foot (label + "Enquire about this part") in the flow beneath it.
+   The top padding clears the close button (22px + 44px); the photo's max-height leaves room for
+   that padding, the gap and the foot (~200px in all), so the button is never pushed off screen. */
+.lightbox.open { display: flex; flex-direction: column; gap: 18px; padding: 76px 16px 24px; }
+.lb-img { max-width: min(88vw, 100%); max-height: calc(100vh - 200px); max-height: calc(100dvh - 200px);
+    border-radius: 6px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.lb-foot { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .lb-close { position: absolute; top: 22px; right: 26px; width: 44px; height: 44px; font-size: 28px; line-height: 1;
     background: rgba(255,255,255,.12); color: #fff; border: none; cursor: pointer; border-radius: 50%;
     display: flex; align-items: center; justify-content: center; transition: background .2s; }
 .lb-close:hover { background: rgba(255,255,255,.28); }
-.lb-counter { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.8); font-size: 14px; }
-
-/* ---- Scroll-reveal -------------------------------------------------------- */
-.reveal-hidden { opacity: 0; transform: translateY(38px); transition: opacity .7s cubic-bezier(.5,0,0,1), transform .7s cubic-bezier(.5,0,0,1); }
-.reveal-visible { opacity: 1; transform: translateY(0); }
+.lb-counter { color: rgba(255,255,255,.8); font-size: 14px; }
+/* The site's focus ring is brand blue, which sinks into the dark overlay; use white here.
+   Qualified with .lightbox so it outranks the shared .btn-primary:focus-visible rule further down. */
+.lightbox .lb-enquire:focus-visible, .lightbox .lb-close:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* ---- Clients: two-row tile marquee ----------------------------------------- */
 /* A centred header (eyebrow, heading with a short blue rule, one plain line), then the logos as
-   white tiles on a light-blue band. Centred because the band below is full-width and symmetric; a
-   heading-left / line-right split left an empty middle that read as two unrelated pieces.
+   white tiles, all on ONE light-blue surface. Centred because the logo rows are full-width and
+   symmetric; a heading-left / line-right split left an empty middle that read as two unrelated pieces.
    Row 2 (and row 1's second half) are clones built by wireClients() in script.js; .is-marquee
    is only added once they exist, so the animation can never run over a half-built track. */
-/* No bottom padding: the band sits flush on the About section, whose own gradient takes over. */
-.clients { padding: 72px 0 0; background: #fff; overflow: hidden; }
+/* The ground sits on the whole section, not on .clients-band: a white head over a separately
+   tinted, hairline-bordered band read as two separated blocks. One flat --cloud surface, between
+   the white hero and the white About section. */
+.clients { padding: 72px 0 0; background: var(--cloud); overflow: hidden; }
 .clients-head { text-align: center; margin-bottom: 40px; }
-/* balance: at 320px the eyebrow wraps, and unbalanced it strands "MILLS" alone on line two. */
-.clients-head .eyebrow { display: block; text-wrap: balance; }
-.clients-heading { font-size: 44px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
-/* Decorative rule only: empty content, so nothing for a screen reader to announce. */
-.clients-heading::after { content: ""; display: block; width: 56px; height: 3px; margin: 18px auto 0;
-                          background: var(--primary); border-radius: 2px; }
+/* The claim is the heading (2026-12-07): no label above it and no decorative rule under it.
+   balance keeps the phone wrap to two even lines. */
+.clients-heading { font-size: 44px; font-weight: 500; color: var(--ink); letter-spacing: -.025em; text-wrap: balance; }
 /* One line on desktop; where it does wrap (phones), text-wrap: balance stops a two-word orphan.
    Browsers without it simply wrap normally. */
-.clients-sub { max-width: 62ch; margin: 16px auto 0; font-size: 17px; color: var(--charcoal); text-wrap: balance; }
-/* A static gradient on purpose — not one of the bgDrift sections. */
-.clients-band { display: grid; row-gap: 18px; padding: 28px 0;
-                background: linear-gradient(180deg, var(--mist), var(--cloud));
-                border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.clients-sub { max-width: 62ch; margin: 14px auto 0; font-size: 17px; color: var(--charcoal); text-wrap: balance; }
+/* Just the grid for the two marquee rows — no background or borders of its own (see .clients).
+   No top padding, or it stacks on .clients-head's margin; the bottom padding is the gap before About. */
+.clients-band { display: grid; row-gap: 18px; padding: 0 0 48px; }
 /* The edge fade is a FIXED 24px ramp, deliberately not a percentage, and there is deliberately no
    per-breakpoint override. A percentage scales the fade up with the screen, which is backwards:
    10% was a soft ~120px ramp on desktop but ~82px on an iPad and ~39px on a phone — i.e. on the
@@ -751,7 +906,8 @@ section[id] { scroll-margin-top: 100px; }
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
 .slider-track { display: flex; width: max-content; }
-.clients.is-marquee .slider-track { animation: scrollTrack 50s linear infinite; }
+/* 90s a loop, about 50px a second (it was 50s; slowed at the owner's request, 2026-12-15). */
+.clients.is-marquee .slider-track { animation: scrollTrack 90s linear infinite; }
 .clients.is-marquee .slider-reverse .slider-track { animation-direction: reverse; }
 /* No JS, or reduced motion (wireClients() bails, so no clones and no .is-marquee): the one
    canonical list wraps into a centred static wall, so every client is visible rather than the
@@ -773,9 +929,9 @@ section[id] { scroll-margin-top: 100px; }
                display: flex; align-items: center; justify-content: center; gap: 14px;
                white-space: nowrap; cursor: default;
                background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-card);
-               box-shadow: var(--shadow-lift);
-               transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.client-logo:hover { transform: translateY(-3px); box-shadow: var(--shadow-float); border-color: var(--primary-soft); }
+               box-shadow: var(--shadow-card);
+               transition: border-color .2s ease; }
+.client-logo:hover { border-color: var(--primary-soft); }
 .client-logo-img { height: 44px; width: auto; object-fit: contain; }
 .gimatex-logo { height: 60px; }
 /* Logos whose name is set small inside the mark (a lockup or an emblem) need more height than the
@@ -784,11 +940,11 @@ section[id] { scroll-margin-top: 100px; }
 .pdm-logo { height: 60px; }
 .surya-logo { height: 54px; }
 .patiala-logo { height: 70px; }
-.client-logo-name { font-size: 20px; font-weight: 700; color: var(--ink); }
+.client-logo-name { font-size: 20px; font-weight: 600; color: var(--ink); }
 .vardhman-divider { width: 3px; align-self: center; height: 44px; background: #f0b323; border-radius: 2px; }
 .vardhman-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.vardhman-name { font-size: 19px; font-weight: 800; color: var(--ink); line-height: 1.15; }
-.vardhman-tagline { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: var(--ink); }
+.vardhman-name { font-size: 19px; font-weight: 600; color: var(--ink); line-height: 1.15; }
+.vardhman-tagline { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--ink); }
 @keyframes scrollTrack { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
 /* ============================================================================
@@ -796,6 +952,27 @@ section[id] { scroll-margin-top: 100px; }
    ========================================================================== */
 /* The logo wordmark widens the brand block enough that the inline nav links stop fitting
    below ~1100px, so the hamburger takes over here rather than at the 900px layout breakpoint. */
+/* Catalogue bar (F10, wireDock() in script.js). Only below 1100px, where the header's quote
+   button has moved into the menu. Hidden until JS adds .is-shown, so without JS it never appears;
+   visibility (not display) so the slide can run and a hidden bar takes no focus. */
+.cat-dock { display: none; }
+@media (max-width: 1100px) {
+    .cat-dock { display: flex; gap: 10px; position: fixed; z-index: 40; left: 12px; right: 12px;
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 460px; margin: 0 auto;
+                padding: 8px; background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-card);
+                box-shadow: var(--shadow-lift); visibility: hidden; transform: translateY(calc(100% + 24px));
+                transition: transform .25s ease, visibility 0s linear .25s; }
+    .cat-dock.is-shown { visibility: visible; transform: none; transition: transform .25s ease, visibility 0s; }
+    body.no-scroll .cat-dock { visibility: hidden; transform: translateY(calc(100% + 24px)); }
+    .cat-dock a { flex: 1 1 0; justify-content: center; min-height: 44px; }
+}
+/* Header "Quote" pill (F10): phones and tablets only. margin-left:auto pushes it and the menu button
+   to the right edge together; .nav-inner's space-between would otherwise park it mid-bar. */
+.nav-quote { display: none; }
+@media (max-width: 1100px) {
+    .nav-quote { display: inline-flex; flex: 0 0 auto; margin: 0 10px 0 auto; min-height: 44px;
+                 padding: 0 18px; font-size: 14px; }
+}
 @media (max-width: 1100px) {
     .nav-toggle { display: flex; }
     /* Visible affordance: on a white bar three thin ink bars read as decoration, not a control.
@@ -862,20 +1039,30 @@ section[id] { scroll-margin-top: 100px; }
 }
 
 @media (max-width: 1024px) {
-    .hero h1 { font-size: 44px; }
-    .mfr-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-title { font-size: 48px; }
+    .section-head h2, .clients-heading, .about-intro-left h2 { font-size: 38px; }
+    /* The fact strip goes 2×2: four columns at this width squeeze the stock line to five lines. */
+    .hero-badge { grid-template-columns: 1fr 1fr; }
+    .cred-item { padding: 20px 20px 20px 0; border-left: none; }
+    .cred-item:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--hairline); }
+    .cred-item:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+    .mfr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .footer-grid { grid-template-columns: 1fr 1fr; }
-    .chevron { width: 150px; }
 }
 
 @media (max-width: 900px) {
     :root { --gap-section: 56px; }
-    .logo-word { font-size: 15px; }
-    .hero-inner { grid-template-columns: 1fr; gap: 32px; }
+    .logo-word { font-size: 18px; }
+    /* Stacked: copy, then the four parts in one row, then the strip. */
+    .hero { padding: 48px 0 40px; }
+    .hero-inner { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+    .hero-title { max-width: 16ch; }
+    .hero-parts { gap: 6px 14px; }
+    .hero-part:nth-child(3n+2) { translate: 0 24px; }
+    .hero-badge { margin-top: 16px; }
     .contact-inner { grid-template-columns: 1fr; gap: 34px; }
-    .cap-grid { grid-template-columns: 1fr; }
-    .chevron { display: none; }
-    .panel-feature { grid-template-columns: 1fr; gap: 18px; }
+    .cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel-feature { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .coating-list { grid-template-columns: 1fr; }
     /* The two PhiComp applications tables stack from here down, not from 640px: side by side
        between 641 and 900px each column is only 288-417px wide, which shrinks the table's small
@@ -883,19 +1070,42 @@ section[id] { scroll-margin-top: 100px; }
        the images' native 558px + 12px padding each side + the 1px border, so a tablet shows them
        at 1:1 and a phone simply fills its width. They are two separate tables, not a comparison,
        so stacking loses nothing. */
-    .rotor-photo-pair.tech-pair { grid-template-columns: 1fr; gap: 22px; max-width: 584px; }
+    .rotor-photo-pair.tech-pair { grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 584px; }
+    .rotor-duo { grid-template-columns: minmax(0, 1fr); gap: 26px; max-width: 420px; }
 }
 
 @media (max-width: 640px) {
-    .logo-word { font-size: 12.5px; }
+    .tel-links { flex-direction: column; gap: 10px; margin-top: 6px; }
+    .tel-link { justify-content: center; min-height: 48px; padding: 0 18px; border: 1px solid rgba(255,255,255,.4);
+                border-radius: var(--r-pill); background: rgba(255,255,255,.06); font-weight: 600; }
+    .logo-word { font-size: 14px; }
     .nav-logo-img { height: 40px; }
-    .hero { padding: 34px 0 64px; }
-    .hero h1 { font-size: 34px; }
+    .hero { padding: 32px 0 28px; }
+    .hero-title { font-size: 38px; }
     .hero-lead { font-size: 16px; }
-    .section-head h2, .contact-copy h2 { font-size: 30px; }
+    /* Two up on a phone (2 x 3): three across would leave ~97px tiles, too narrow for names like
+       "Autocoro gear wheel", which show permanently on touch screens. The stagger moves back to
+       the second column and shrinks with the tiles. */
+    .hero-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+    .hero-part:nth-child(3n+2) { translate: none; }
+    .hero-part:nth-child(even) { translate: 0 20px; }
+    .hero-part-name { font-size: 12px; padding: 4px 10px; }
+    .hero-actions .btn-primary, .hero-actions .btn-outline { flex: 1 1 auto; }
+    .section-head h2, .contact-copy h2, .clients-heading, .about-intro-left h2 { font-size: 30px; }
     .contact-form { padding: 24px; }
-    .cred-num { font-size: 30px; }
+    /* Fact strip as a list (F23). As a 2x2 the flag cell ran ~100px taller than its neighbours.
+       The partners item takes a full row with its three flags on one line; the other three are
+       number | label rows on a fixed number column, so every row lines up. */
+    .hero-badge { grid-template-columns: minmax(0, 1fr); }
+    .cred-item, .cred-item:nth-child(even) { padding: 14px 0; border-left: none; }
+    .cred-item + .cred-item { display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 14px;
+                              align-items: center; border-top: 1px solid var(--hairline); }
+    .cred-item + .cred-item .cred-label { margin-top: 0; }
+    .cred-num { font-size: 24px; }
     .mfr-grid { grid-template-columns: 1fr; }
+    .mfr-links a { padding: 12px 16px; }   /* 44px touch targets */
+    .cap-num { font-size: 36px; }
+    .cap-grid { grid-template-columns: 1fr; gap: 32px; }
     .footer-grid { grid-template-columns: 1fr; gap: 26px; padding: 40px 24px 30px; }
     .parts-toolbar { flex-direction: column; align-items: stretch; }
     /* flex:0 0 auto is a BUG FIX, not tidying. .parts-search is `flex: 1 1 320px` for the desktop
@@ -906,6 +1116,18 @@ section[id] { scroll-margin-top: 100px; }
     .parts-search { flex: 0 0 auto; padding: 11px 14px; }
     .toolbar-actions { justify-content: stretch; }
     .toolbar-actions .btn-outline, .toolbar-actions .btn-primary { flex: 1; }
+    /* Rotors' intro pair ("Enquire about complete rotors" + "Browse Catalogue ↗") stacks instead:
+       side by side at half width the enquire label wrapped to two lines (60px tall). */
+    .panel-intro .toolbar-actions .btn-outline, .panel-intro .toolbar-actions .btn-primary { flex: 1 1 100%; }
+    /* Same reason for the end-of-range box (F13): full-width buttons, stacked. */
+    .panel-end { padding: 18px; }
+    .panel-end-actions { flex: 1 1 100%; }
+    .panel-end-actions .btn-outline, .panel-end-actions .btn-primary { flex: 1 1 100%; }
+    /* F22 (2026-12-09): the rotor table's "Expected service life*" header is uppercase and
+       nowrap, which pushed the last column off a phone screen. Headers may wrap here (the cells
+       stay nowrap) and the cell padding tightens. Wording unchanged. */
+    .spec-table th { white-space: normal; }
+    .spec-table th, .spec-table td { padding: 10px 12px; }
     /* SVG text scales with the viewBox, so it shrinks with the drawing. Sizes here are
        user units — enlarging them makes the labels bigger *relative to* the rotor. The
        figure is only 420px wide now, so it renders near 1:1 on a phone and needs little. */
@@ -922,7 +1144,7 @@ section[id] { scroll-margin-top: 100px; }
        always half cut off" on a phone is tile width, not the mask — hence the tighter padding,
        margin and logo height here. The tile border also makes a partly visible tile read as
        deliberate rather than as a logo sliced in half. */
-    .clients-band { padding: 20px 0; row-gap: 12px; }
+    .clients-band { padding: 0 0 32px; row-gap: 12px; }
     .client-logo { height: 72px; padding: 0 20px; margin-right: 12px; gap: 10px; }
     .client-logo-img { height: 32px; }
     .gimatex-logo { height: 42px; }
@@ -931,11 +1153,11 @@ section[id] { scroll-margin-top: 100px; }
     .patiala-logo { height: 50px; }
     .vardhman-divider { height: 32px; }
     .vardhman-name { font-size: 15px; }
-    .vardhman-tagline { font-size: 8.5px; }
+    /* 8.5px was unreadable; on a 72px phone tile the name alone carries the mark (F25). */
+    .vardhman-tagline { display: none; }
     .client-logo-name { font-size: 15px; }
     .clients-heading { font-size: 34px; }
     .clients-sub { font-size: 15px; margin-top: 12px; }
-    .clients-heading::after { margin-top: 14px; }
     .clients-head { margin-bottom: 28px; }
     .clients:not(.is-marquee) .slider-track { row-gap: 12px; padding: 0 16px; }
     .clients:not(.is-marquee) .client-logo { margin: 0 6px; }
@@ -950,7 +1172,9 @@ section[id] { scroll-margin-top: 100px; }
     /* Touch targets. .btn-sm carries "Enquire about …" and "Browse Catalogue ↗" — the conversion
        actions inside every product panel — and was ~34px tall; .cat-tab was ~40px. Both to 44px. */
     .btn-sm { padding: 13px 20px; }
-    .cat-tab { padding: 12px 20px; }
+    .cat-tab { padding: 12px 10px; }
+    /* The six tabs wrap raggedly in a flex track on a phone; an even 2×3 grid reads as one control. */
+    .cat-tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 22px; }
     /* Scroll affordance for the wide tables (the belt table is 9 columns). Classic scroll-shadow:
        the `local` white covers move with the content, the `scroll` radial shadows are pinned to the
        box — so a shadow is only visible on a side that still has content off-screen, and hides
@@ -973,17 +1197,36 @@ section[id] { scroll-margin-top: 100px; }
    lines at line-height 1.1 is ~26px inside an 84px .nav-inner.
    Do NOT reach for `body { overflow-x: hidden }` instead — .navbar is position:sticky, and
    overflow on an ancestor re-parents a sticky element's scroll container and breaks it. */
-@media (max-width: 420px) {
-    .logo-word { white-space: normal; font-size: 12px; max-width: 150px; }
+@media (max-width: 460px) {
+    .logo-word { white-space: normal; max-width: 150px; }
+}
+@media (max-width: 389px) { .logo-word { font-size: 13px; } }
+@media (max-width: 359px) {
+    .logo-word { font-size: 12px; }
 }
 
 /* ============================================================================
    Polish pass (taste + UI/UX) — brand tokens only, no new colors/fonts
    ========================================================================== */
 
-/* Consistent hover-lift on the remaining content cards (matches .mfr-card / .part-card) */
-.cap-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.cap-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-float); border-color: var(--primary-soft); }
+/* ---- Hover layer: one quiet vocabulary ----------------------------------------
+   A card that opens something lifts 2px with a deeper shadow; a product photo zooms ~3% inside
+   its own frame (the frame clips it, so nothing changes size or position). Cards that don't do
+   anything on click (.cap-card, .client-logo) don't move, and neither do .mfr-cards, whose foot links answer
+   instead. The movement is for a mouse only, and all of it is switched off under reduced motion. */
+.part-card, .navel-card {
+    transition: transform .25s var(--ease-out), box-shadow .25s ease, border-color .25s ease;
+}
+.part-photo, .navel-photo { overflow: hidden; }
+.part-photo img, .navel-photo img, .spec-zoom img { transition: transform .45s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+    .part-card:hover, .navel-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
+    .part-photo:hover img, .navel-photo:hover img, .spec-zoom:hover img { transform: scale(1.03); }
+}
+/* Footer links draw an underline rather than only changing colour. */
+.footer-col a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+                transition: background-size .25s var(--ease-out), color .2s ease; }
+.footer-col a:hover { background-size: 100% 1px; }
 
 /* Tighter, more readable long-form line length */
 .section-subtext, .cap-card p { max-width: 62ch; }
@@ -998,8 +1241,16 @@ button:focus-visible,
     outline: 3px solid var(--primary-bright);
     outline-offset: 2px;
 }
+/* On the navy grounds --primary-bright is only 3.0:1, so links sitting directly on navy get the
+   light tint instead (11.7:1). The .mfr-links pills sit on white cards and keep the blue ring. */
+.contact-details a:focus-visible, .footer-col a:focus-visible { outline-color: var(--primary-soft); }
 
-/* Respect users who prefer reduced motion: stop the marquee and neutralise transitions/reveals. */
+/* Browser surfaces in the brand palette: selection in the blue tint, the text caret in brand blue. */
+::selection { background: var(--primary-soft); color: var(--ink); }
+input, textarea { caret-color: var(--primary); }
+
+/* Respect users who prefer reduced motion: stop the marquee and the rotor ring, and drop the
+   hover movement (lifts, photo zoom, button press) — colour changes still answer the pointer. */
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after {
@@ -1009,9 +1260,126 @@ button:focus-visible,
     }
     .slider-track { animation: none !important; transform: none !important; }
     .rotor-index { animation: none !important; transform: none !important; }
-    .hero, .about, .products, .capabilities {
-        animation: none !important; background-position: 0% 0%, 0% 0%, 0% 0%;
-    }
     .cat-panel.is-active { animation: none !important; }
-    .reveal-hidden { opacity: 1; transform: none; }
+    .hero-part-name { transform: translate(-50%, 0) !important; }
+    .part-card:hover, .navel-card:hover,
+    .btn-primary:hover, .btn-outline:hover, .btn-primary.btn-quote:hover,
+    .btn-primary:active, .btn-outline:active, .btn-submit:active { transform: none; }
+    .hero-part:hover img, .hero-part:focus-visible img,
+    .part-photo:hover img, .navel-photo:hover img, .spec-zoom:hover img,
+    .btn-primary.btn-quote:hover .btn-arrow, .mfr-links a:hover .mfr-arrow { transform: none; }
+}
+
+/* ---- Wide screens -------------------------------------------------------------------------
+   From 1500px up the column is a share of the screen (92vw, so ~95px a side on a 1920 monitor)
+   rather than a fixed width: fixed steps left 224px a side at 1920 and 464 at 2560. It caps at 2400
+   so an ultrawide doesn't get unreadably long rows. Deliberately:
+   - paragraph measures (.hero-lead, .panel-intro p, .section-head ...) keep their max-widths, so
+     lines stay readable; grids, photos and cards take the extra width;
+   - no CSS `zoom`: script.js's offTarget() compares getBoundingClientRect() against the unzoomed
+     scroll-margin-top, so a zoomed page would mis-land every nav link;
+   - everything below 1500px is untouched; these blocks sit after all the max-width ones. */
+@media (min-width: 1500px) {
+    :root { --wrap: min(92vw, 2400px); }
+    /* bigger cards, not more of them: at the base 158px a 1920 screen ran ten tiny ones a row */
+    .parts-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+    #twinDiscParts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    /* The navel photos are 241px originals, so they stop growing here; the card's own dark plate
+       fills the rest of the width. */
+    .navel-photo { aspect-ratio: auto; height: 252px; }
+    .navel-photo img { width: 336px; max-width: 100%; }
+}
+@media (min-width: 1800px) {
+    body { font-size: 17px; }
+    .logo-word { font-size: 26px; }
+    .nav-logo-img { height: 58px; }
+    /* 1920x1080 leaves ~945px of page, so the parts get wider apart rather than much taller and the
+       fact strip stays on the first screen. */
+    .hero-parts { gap: 6px 44px; }
+    .hero-title { font-size: 72px; }
+    .hero-lead { font-size: 20px; max-width: 620px; }
+    .section-head h2, .about-intro-left h2, .clients-heading { font-size: 52px; }
+    .section-head { max-width: 820px; }
+    .contact-copy h2 { font-size: 46px; }
+    .section-subtext, .clients-sub { font-size: 18px; }
+    .panel-intro h3 { font-size: 30px; }
+    .about-lead { font-size: 18px; max-width: 64ch; }
+    .cred-num { font-size: 34px; }
+    .hub-title, .mfr-card h3, .cap-card h3 { font-size: 21px; }
+    .eyebrow, .about-eyebrow { font-size: 17px; }
+    .hero-part-name { font-size: 14px; }
+    .about-hub { --hub-core: 400px; --hub-gap: 90px; max-width: 1500px; }
+    .rotor-duo { max-width: 1160px; gap: 44px; }
+    .rotor-spec.spec-wide { max-width: 1160px; }
+}
+@media (min-width: 2200px) {
+    body { font-size: 18px; }
+    .logo-word { font-size: 30px; }
+    .nav-logo-img { height: 60px; }
+    .hero-parts { gap: 6px 64px; }
+    .hero-title { font-size: 92px; }
+    .hero-lead { font-size: 22px; max-width: 700px; }
+    .section-head h2, .about-intro-left h2, .clients-heading { font-size: 62px; }
+    .section-head { max-width: 980px; }
+    .contact-copy h2 { font-size: 54px; }
+    .about-lead { font-size: 20px; }
+    .parts-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .about-hub { --hub-core: 460px; --hub-gap: 110px; max-width: 1800px; }
+    .rotor-duo { max-width: 1300px; }
+}
+
+/* ---- Moving grounds (js/vendor/fx) -------------------------------------------------------------
+   fx.js draws an absolute canvas at z-index:-1 inside every [data-fx] element; isolation keeps it
+   under that section's text and cards. Settings live in index.html's data-fx* attributes. With no
+   WebGL, or over file://, the section simply keeps its flat ground. See CLAUDE.md "Moving grounds". */
+section[data-fx], .about { position: relative; isolation: isolate; overflow: hidden; }
+
+/* The About mesh turns solid black wherever its canvas is much wider or taller than it is high or
+   wide (safe range measured: 0.9 to 1.7, width over height). So it runs on this layer, which keeps
+   inside that range at every screen size and is cropped by the section. It is drawn at half size and
+   scaled up, which a soft gradient hides. */
+.about-ground {
+    position: absolute; z-index: -1; top: 50%; left: 50%;
+    height: 50%; min-height: calc(50vw / 1.7);
+    aspect-ratio: 0.9; min-width: 50%;
+    transform: translate(-50%, -50%) scale(2);
+    pointer-events: none;
+}
+/* Text sitting straight on the About ground needs the darker tokens: charcoal and --primary
+   measured 4.39:1 at the ground's deepest moment. */
+.about .about-lead { color: var(--ink); }
+.about .about-eyebrow { color: var(--primary-deep); }
+
+/* The catalogue ground: still, and lighter than --cloud, as engineering dot paper. The band carries it
+   too (fx.js paints a ground only when there is none), and the same tile and phase let the dots run
+   on under it: the grid canvas is transparent between its lines. Keep the dots at .12: at .16 one under
+   the eyebrow took it below 4.5:1. */
+.products, .products-top {
+    background-color: #eef4fa;
+    background-image: radial-gradient(circle, rgba(37,101,165,.12) 1.1px, transparent 1.6px);
+    background-size: 24px 24px;
+    background-position: calc(50% + 12px) 12px;
+}
+
+/* The grid runs behind the catalogue head and tabs only, never a page-long canvas. The section's
+   top padding sits in the band so the grid starts at the section edge. */
+.products { padding-top: 0; }
+.products-top { position: relative; isolation: isolate; overflow: hidden; padding-top: var(--gap-section); }
+/* The effect's own calm area is sized from the band's height, so on this wide, short band it can't
+   clear the heading. The mask keeps the grid off the text instead: right of the head on desktop, and
+   in a strip of its own above the eyebrow at 900px and below, where the head spans the width. */
+.products-top > .fx-canvas {
+    -webkit-mask-image: linear-gradient(to right, transparent calc(50% + 180px), #000 calc(50% + 380px)),
+                        linear-gradient(#000 45%, transparent 92%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent calc(50% + 180px), #000 calc(50% + 380px)),
+                linear-gradient(#000 45%, transparent 92%);
+    mask-composite: intersect;
+}
+@media (max-width: 900px) {
+    .products-top { padding-top: 120px; }
+    .products-top > .fx-canvas {
+        -webkit-mask-image: linear-gradient(#000 0, #000 88px, transparent 116px);
+        mask-image: linear-gradient(#000 0, #000 88px, transparent 116px);
+    }
 }

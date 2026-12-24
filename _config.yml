@@ -1,0 +1,6 @@
+# GitHub Pages builds the site with Jekyll. These files are for the repository, not the website.
+# Don't add a .nojekyll file: it would switch this list off and publish the hidden folders too.
+exclude:
+  - README.md
+  - CLAUDE.md
+  - PRODUCT.md

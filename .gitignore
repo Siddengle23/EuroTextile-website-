@@ -20,3 +20,9 @@ Desktop.ini
 # Throwaway copies of index.html used to force a state for a headless-Chrome
 # screenshot (see CLAUDE.md) — these must never be committed.
 index.screenshot*.html
+
+# Internal working notes. The repository is public, so these stay on the computer only
+# (OneDrive is their backup). Don't force-add them.
+CLAUDE.md
+PRODUCT.md
+.claude/agents/frontend-design.md

@@ -1,93 +1,61 @@
 ![Euro Textile Spares Pvt. Ltd.](images/og-image.jpg)
 
-# Euro Textile Spares — website
+# Euro Textile Spares Pvt. Ltd.
 
-Marketing and catalogue site for **Euro Textile Spares Pvt. Ltd.**, a Pune-based importer and
-distributor of genuine European and Taiwanese textile-machinery spare parts for India's spinning
-mills.
+**Genuine European spares for India’s spinning mills.**
 
-It is a single page. In order: hero, a clients marquee, about, a manufacturers grid, a product
-catalogue split into six categories (Complete Rotors, Autocoro, Autoconer, Ring Frame, Navels, Twin
-Discs), capabilities, and a contact form. The catalogue grids, spec tables and their live search are
-rendered from `data.js` at page load.
+### [Visit the website: eurotextilespares.in](https://eurotextilespares.in/)
 
-## Stack
+Euro Textile Spares Pvt. Ltd. is a Pune-based importer and distributor of spare parts for
+spinning-mill machinery. We are the sole selling agents and distributors in India for four
+spare-parts manufacturers in Switzerland, Austria, Germany and Taiwan. A mill orders from us in
+Pune, and we handle the manufacturers, the import and the duties.
 
-- Plain HTML, CSS and JavaScript. **No framework, no build step, no `package.json`, no npm install.**
-- GSAP is vendored into `js/vendor/`, not loaded from a CDN, so the animation works offline.
-- The only external request is the Manrope webfont from Google Fonts.
+- **18+ years** supplying India’s spinning mills
+- **100+ mills** supplied across India
+- **6,500+ parts** in the range, direct from the manufacturers
+- **Fast-moving parts in stock** in Pune; the rest imported to order
 
-## Running it
+## What we supply
 
-Open `index.html` in a browser. That's it — there is nothing to install, compile or bundle.
+| Range | For | Manufacturer |
+| --- | --- | --- |
+| Complete Rotors | Rotor cups, bearings and the one-piece SolidRotor for rotor-spinning machines | Phicomp AG, Switzerland |
+| Navels | Automatic and semi-automatic open-end machines | Emil Broell GmbH & Co KG, Austria |
+| Autocoro | Autocoro open-end spinning machines | Samatex GmbH, Germany |
+| Autoconer | Autoconer winding machines | Samatex GmbH, Germany |
+| Ring Frame | Rieter and Zinser ring frames, with steel strips and conveyor belts | Samatex GmbH, Germany |
+| Supporting Discs | Twin discs, friction discs and friction wheels for open-end rotor spinning | CPU, Taiwan |
 
-To exercise it over `http://` instead of `file://`, serve the folder with any static file server:
+The website shows a selection of each range. If a part isn’t listed, ask us for it.
 
-```sh
-npx serve .                    # Node
-python -m http.server 8000     # or Python, then open http://localhost:8000
-```
+## Contact
 
-## Cloning
+- **Email:** dengle@eurotextilespares.com
+- **Phone:** +91 98814 70883 · +91 90214 67443
+- **Office:** Flat No. 501, Matrix Mohokar Complex, Near Jog / Jehangir Specialty Hospital,
+  Paud Road, Pune – 411 038, Maharashtra, India
+- **LinkedIn:** [Euro Textile Spares Pvt. Ltd.](https://www.linkedin.com/company/euro-textile-spares-private-limited)
 
-The working tree is about 24 MB, but **`git clone` pulls roughly 311 MB.** The original
-camera-resolution photo folders were removed from tracking and added to `.gitignore`, but they are
-still present in the history, which has not been rewritten. For a working copy, take a shallow one:
+## About this repository
 
-```sh
-git clone --depth 1 https://github.com/Siddengle23/EuroTextile-website-.git
-```
+This repository holds the source of the company’s website: a single page in plain HTML, CSS and
+JavaScript.
 
-## What's in here
+## Copyright and rights
 
-| Path | What it is |
-| --- | --- |
-| `index.html` | All page markup, plus the SEO meta block and the JSON-LD `Organization` data |
-| `style.css` | All styling. Design tokens (colours, radii, shadows) are custom properties in `:root` |
-| `script.js` | All behaviour, in one IIFE: tabs, search, lightbox, nav, contact form, GSAP motion |
-| `data.js` | Catalogue data as plain global arrays, loaded *before* `script.js` |
-| `js/vendor/` | `gsap.min.js` and `ScrollTrigger.min.js` |
-| `images/` | Served assets — `parts/`, `machines/`, `manufacturers/`, `clients/`, logos, social preview |
-| `catalogues/` | Manufacturer PDF catalogues; five are linked from the product panels |
-| `robots.txt`, `sitemap.xml` | SEO files |
-| `CLAUDE.md` | Detailed engineering notes — architecture, conventions and the reasoning behind them |
+**© 2026 Euro Textile Spares Pvt. Ltd. All rights reserved.**
 
-## Making changes
+This website belongs to Euro Textile Spares Pvt. Ltd. The company owns the rights to its design, text,
+code, product photography and logo. The repository is public to view, but that gives no licence: nothing
+here may be copied, reused, modified or republished without the company’s written permission.
 
-- Catalogue entries live in `data.js` as plain global `const` arrays; product photos go in
-  `images/parts/`.
-- Everything else — copy, sections, navigation — is in `index.html`.
-- **The visible copy follows a documented voice**, and the product facts in it (rotor types,
-  coatings, Ø ranges, speeds, machine compatibility) are load-bearing. Reword with care and check
-  `CLAUDE.md` first; the spellings, the punctuation rules and the claims that must not widen are all
-  written down there.
-- **Read `CLAUDE.md` before editing.** It documents constraints that are not visible in the code,
-  and several of them fail silently rather than throwing an error: category links must stay in sync
-  across four places, the client logos are listed once and cloned by `script.js` (never paste a
-  second copy), and a handful of CSS rules that look like dead weight are load-bearing.
+Some material belongs to others and stays theirs:
 
-## Before deploying
+- The manufacturers’ catalogues, names and logos, and the client names and logos, belong to their
+  respective owners.
+- Machine names such as Autocoro, Autoconer, Rieter and Zinser are used only to say which machines a
+  part fits.
+- The animation library (GSAP) and the moving-background effects are used under their own licences.
 
-- The absolute URLs in the `<head>` (canonical, Open Graph, Twitter), in `robots.txt` and in
-  `sitemap.xml` point at `https://eurotextilespares.in/` — the bare apex, matching `CNAME` and the
-  Custom domain set in the repo's GitHub Pages settings. **Don't add `www.`**: that host resolves
-  only as a redirect to the apex, so a `www.` canonical or `og:image` points at a 301. Update them
-  if the host ever changes — `og:url` and `og:image` must stay absolute or link previews break. Note
-  the contact email stays on the `.com` domain, so the two differ by design; never bulk-replace the
-  domain, as the contact form's endpoint is built from that email address.
-- `sitemap.xml`'s `<lastmod>` goes stale on any material content change; bump it before deploying.
-- After a deploy that changes `og:image`, re-scrape the preview in LinkedIn's Post Inspector and
-  Facebook's Sharing Debugger — both cache the card per URL.
-- The contact form posts to **formsubmit.co**, which requires a one-time email activation. Until
-  that is completed the endpoint can still return OK, so the visitor sees a success message while no
-  mail arrives. Send a real test submission after the first deploy.
-
-## Usage & rights
-
-The site, its copy and its product photography are proprietary to Euro Textile Spares Pvt. Ltd. and
-are not offered for reuse.
-
-The manufacturer catalogues in `catalogues/`, the manufacturer marks in `images/manufacturers/` and
-the client logos in `images/clients/` remain the property of their respective owners and appear here
-in the course of Euro Textile Spares' distribution business. There is deliberately no open-source
-licence file: one would purport to grant rights over material that is not the company's to license.
+For permission to use anything here, write to dengle@eurotextilespares.com.

@@ -1,4 +1,4 @@
-![Euro Textile Spares Pvt. Ltd.](images/og-image.jpg)
+[![Euro Textile Spares Pvt. Ltd. Spare parts for India’s spinning mills.](images/readme-banner.jpg)](https://eurotextilespares.in/)
 
 # Euro Textile Spares Pvt. Ltd.
 
@@ -57,5 +57,3 @@ Some material belongs to others and stays theirs:
 - Machine names such as Autocoro, Autoconer, Rieter and Zinser are used only to say which machines a
   part fits.
 - The animation library (GSAP) and the moving-background effects are used under their own licences.
-
-For permission to use anything here, write to dengle@eurotextilespares.com.
